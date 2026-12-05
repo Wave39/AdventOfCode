@@ -188,6 +188,33 @@
 		E06154D02D066B7F00857DB5 /* Puzzle_2024_05.swift in Sources */ = {isa = PBXBuildFile; fileRef = E06154CE2D066B7F00857DB5 /* Puzzle_2024_05.swift */; };
 		E061EAD72B1B76AB00FD3168 /* Puzzle_2023_02.swift in Sources */ = {isa = PBXBuildFile; fileRef = E061EAD62B1B76AB00FD3168 /* Puzzle_2023_02.swift */; };
 		E061EAD82B1B76B100FD3168 /* Puzzle_2023_02.swift in Sources */ = {isa = PBXBuildFile; fileRef = E061EAD62B1B76AB00FD3168 /* Puzzle_2023_02.swift */; };
+		E064F8D530C3C92000063CA5 /* Puzzle_2026.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8D430C3C91800063CA5 /* Puzzle_2026.swift */; };
+		E064F8D730C3C96600063CA5 /* Puzzle_2026_01.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8D630C3C95E00063CA5 /* Puzzle_2026_01.swift */; };
+		E064F8D930C3C99000063CA5 /* Puzzle_2026_02.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8D830C3C98C00063CA5 /* Puzzle_2026_02.swift */; };
+		E064F8DB30C3C9A500063CA5 /* Puzzle_2026_03.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8DA30C3C99F00063CA5 /* Puzzle_2026_03.swift */; };
+		E064F8DD30C3C9B600063CA5 /* Puzzle_2026_04.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8DC30C3C9B200063CA5 /* Puzzle_2026_04.swift */; };
+		E064F8DF30C3C9C600063CA5 /* Puzzle_2026_05.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8DE30C3C9C300063CA5 /* Puzzle_2026_05.swift */; };
+		E064F8E130C3C9D800063CA5 /* Puzzle_2026_06.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8E030C3C9D200063CA5 /* Puzzle_2026_06.swift */; };
+		E064F8E330C3C9F300063CA5 /* Puzzle_2026_07.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8E230C3C9EF00063CA5 /* Puzzle_2026_07.swift */; };
+		E064F8E530C3CA0700063CA5 /* Puzzle_2026_08.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8E430C3CA0100063CA5 /* Puzzle_2026_08.swift */; };
+		E064F8E730C3CA1800063CA5 /* Puzzle_2026_09.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8E630C3CA1400063CA5 /* Puzzle_2026_09.swift */; };
+		E064F8E930C3CA3000063CA5 /* Puzzle_2026_10.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8E830C3CA2C00063CA5 /* Puzzle_2026_10.swift */; };
+		E064F8EB30C3CA4200063CA5 /* Puzzle_2026_11.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8EA30C3CA3B00063CA5 /* Puzzle_2026_11.swift */; };
+		E064F8ED30C3CA5100063CA5 /* Puzzle_2026_12.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8EC30C3CA4E00063CA5 /* Puzzle_2026_12.swift */; };
+		E064F8EF30C3CBEA00063CA5 /* AdventOfCode2026Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8EE30C3CBE300063CA5 /* AdventOfCode2026Tests.swift */; };
+		E064F90030C3D00000063CA5 /* Puzzle_2026.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8D430C3C91800063CA5 /* Puzzle_2026.swift */; };
+		E064F90130C3D00000063CA5 /* Puzzle_2026_01.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8D630C3C95E00063CA5 /* Puzzle_2026_01.swift */; };
+		E064F90230C3D00000063CA5 /* Puzzle_2026_02.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8D830C3C98C00063CA5 /* Puzzle_2026_02.swift */; };
+		E064F90330C3D00000063CA5 /* Puzzle_2026_03.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8DA30C3C99F00063CA5 /* Puzzle_2026_03.swift */; };
+		E064F90430C3D00000063CA5 /* Puzzle_2026_04.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8DC30C3C9B200063CA5 /* Puzzle_2026_04.swift */; };
+		E064F90530C3D00000063CA5 /* Puzzle_2026_05.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8DE30C3C9C300063CA5 /* Puzzle_2026_05.swift */; };
+		E064F90630C3D00000063CA5 /* Puzzle_2026_06.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8E030C3C9D200063CA5 /* Puzzle_2026_06.swift */; };
+		E064F90730C3D00000063CA5 /* Puzzle_2026_07.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8E230C3C9EF00063CA5 /* Puzzle_2026_07.swift */; };
+		E064F90830C3D00000063CA5 /* Puzzle_2026_08.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8E430C3CA0100063CA5 /* Puzzle_2026_08.swift */; };
+		E064F90930C3D00000063CA5 /* Puzzle_2026_09.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8E630C3CA1400063CA5 /* Puzzle_2026_09.swift */; };
+		E064F90A30C3D00000063CA5 /* Puzzle_2026_10.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8E830C3CA2C00063CA5 /* Puzzle_2026_10.swift */; };
+		E064F90B30C3D00000063CA5 /* Puzzle_2026_11.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8EA30C3CA3B00063CA5 /* Puzzle_2026_11.swift */; };
+		E064F90C30C3D00000063CA5 /* Puzzle_2026_12.swift in Sources */ = {isa = PBXBuildFile; fileRef = E064F8EC30C3CA4E00063CA5 /* Puzzle_2026_12.swift */; };
 		E06698FF2D0A78E50028BF9F /* Puzzle_2024_07.swift in Sources */ = {isa = PBXBuildFile; fileRef = E06698FE2D0A78E50028BF9F /* Puzzle_2024_07.swift */; };
 		E06699002D0A78E50028BF9F /* Puzzle_2024_07.swift in Sources */ = {isa = PBXBuildFile; fileRef = E06698FE2D0A78E50028BF9F /* Puzzle_2024_07.swift */; };
 		E067F1B223AAE831005C4D26 /* Puzzle_2019_16.swift in Sources */ = {isa = PBXBuildFile; fileRef = E067F1B123AAE831005C4D26 /* Puzzle_2019_16.swift */; };
@@ -745,6 +772,21 @@
 		E060759B23BA72AE00F048B0 /* Puzzle_2018_08.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2018_08.swift; sourceTree = "<group>"; };
 		E06154CE2D066B7F00857DB5 /* Puzzle_2024_05.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2024_05.swift; sourceTree = "<group>"; };
 		E061EAD62B1B76AB00FD3168 /* Puzzle_2023_02.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2023_02.swift; sourceTree = "<group>"; };
+		E064F8D230C3C90300063CA5 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		E064F8D430C3C91800063CA5 /* Puzzle_2026.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2026.swift; sourceTree = "<group>"; };
+		E064F8D630C3C95E00063CA5 /* Puzzle_2026_01.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2026_01.swift; sourceTree = "<group>"; };
+		E064F8D830C3C98C00063CA5 /* Puzzle_2026_02.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2026_02.swift; sourceTree = "<group>"; };
+		E064F8DA30C3C99F00063CA5 /* Puzzle_2026_03.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2026_03.swift; sourceTree = "<group>"; };
+		E064F8DC30C3C9B200063CA5 /* Puzzle_2026_04.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2026_04.swift; sourceTree = "<group>"; };
+		E064F8DE30C3C9C300063CA5 /* Puzzle_2026_05.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2026_05.swift; sourceTree = "<group>"; };
+		E064F8E030C3C9D200063CA5 /* Puzzle_2026_06.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2026_06.swift; sourceTree = "<group>"; };
+		E064F8E230C3C9EF00063CA5 /* Puzzle_2026_07.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2026_07.swift; sourceTree = "<group>"; };
+		E064F8E430C3CA0100063CA5 /* Puzzle_2026_08.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2026_08.swift; sourceTree = "<group>"; };
+		E064F8E630C3CA1400063CA5 /* Puzzle_2026_09.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2026_09.swift; sourceTree = "<group>"; };
+		E064F8E830C3CA2C00063CA5 /* Puzzle_2026_10.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2026_10.swift; sourceTree = "<group>"; };
+		E064F8EA30C3CA3B00063CA5 /* Puzzle_2026_11.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2026_11.swift; sourceTree = "<group>"; };
+		E064F8EC30C3CA4E00063CA5 /* Puzzle_2026_12.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2026_12.swift; sourceTree = "<group>"; };
+		E064F8EE30C3CBE300063CA5 /* AdventOfCode2026Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdventOfCode2026Tests.swift; sourceTree = "<group>"; };
 		E06698FE2D0A78E50028BF9F /* Puzzle_2024_07.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2024_07.swift; sourceTree = "<group>"; };
 		E067F1B123AAE831005C4D26 /* Puzzle_2019_16.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2019_16.swift; sourceTree = "<group>"; };
 		E067F1B423ABEDCC005C4D26 /* Puzzle_2019_17.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle_2019_17.swift; sourceTree = "<group>"; };
@@ -1110,6 +1152,7 @@
 			isa = PBXGroup;
 			children = (
 				E021148823981DDB00F49FC1 /* PuzzleBaseClass.swift */,
+				E064F8D130C3C8EE00063CA5 /* 2026 */,
 				E07D7FDB2EDE417500E48DE7 /* 2025 */,
 				E09A5F902CFF962700415FDD /* 2024 */,
 				E0B0F8972B1A2AA1004FD139 /* 2023 */,
@@ -1271,6 +1314,27 @@
 				E09F0E552942CD9300F60128 /* Puzzle_2022_25.swift */,
 			);
 			path = 2022;
+			sourceTree = "<group>";
+		};
+		E064F8D130C3C8EE00063CA5 /* 2026 */ = {
+			isa = PBXGroup;
+			children = (
+				E064F8D230C3C90300063CA5 /* README.md */,
+				E064F8D430C3C91800063CA5 /* Puzzle_2026.swift */,
+				E064F8D630C3C95E00063CA5 /* Puzzle_2026_01.swift */,
+				E064F8D830C3C98C00063CA5 /* Puzzle_2026_02.swift */,
+				E064F8DA30C3C99F00063CA5 /* Puzzle_2026_03.swift */,
+				E064F8DC30C3C9B200063CA5 /* Puzzle_2026_04.swift */,
+				E064F8DE30C3C9C300063CA5 /* Puzzle_2026_05.swift */,
+				E064F8E030C3C9D200063CA5 /* Puzzle_2026_06.swift */,
+				E064F8E230C3C9EF00063CA5 /* Puzzle_2026_07.swift */,
+				E064F8E430C3CA0100063CA5 /* Puzzle_2026_08.swift */,
+				E064F8E630C3CA1400063CA5 /* Puzzle_2026_09.swift */,
+				E064F8E830C3CA2C00063CA5 /* Puzzle_2026_10.swift */,
+				E064F8EA30C3CA3B00063CA5 /* Puzzle_2026_11.swift */,
+				E064F8EC30C3CA4E00063CA5 /* Puzzle_2026_12.swift */,
+			);
+			path = 2026;
 			sourceTree = "<group>";
 		};
 		E07D7FDB2EDE417500E48DE7 /* 2025 */ = {
@@ -1485,6 +1549,7 @@
 				E03F65102773B73600890EEF /* Structures */,
 				E03F8D8223F05CDD00CB1644 /* Extensions */,
 				E0014C6423C4259400651C57 /* Functions */,
+				E064F8EE30C3CBE300063CA5 /* AdventOfCode2026Tests.swift */,
 				E0136A572EDA880900A47A84 /* AdventOfCode2025Tests.swift */,
 				E09A5F992CFF9A1A00415FDD /* AdventOfCode2024Tests.swift */,
 				E087595B2B1A394700447DAC /* AdventOfCode2023Tests.swift */,
@@ -1732,6 +1797,19 @@
 				E04ADE2824006DB9006BD59C /* Puzzle_2015_05.swift in Sources */,
 				E031B6832D300F1B000CE897 /* Puzzle_2024_23.swift in Sources */,
 				E07D7FBF2EDE3CA700E48DE7 /* Puzzle_2025.swift in Sources */,
+				E064F90030C3D00000063CA5 /* Puzzle_2026.swift in Sources */,
+				E064F90130C3D00000063CA5 /* Puzzle_2026_01.swift in Sources */,
+				E064F90230C3D00000063CA5 /* Puzzle_2026_02.swift in Sources */,
+				E064F90330C3D00000063CA5 /* Puzzle_2026_03.swift in Sources */,
+				E064F90430C3D00000063CA5 /* Puzzle_2026_04.swift in Sources */,
+				E064F90530C3D00000063CA5 /* Puzzle_2026_05.swift in Sources */,
+				E064F90630C3D00000063CA5 /* Puzzle_2026_06.swift in Sources */,
+				E064F90730C3D00000063CA5 /* Puzzle_2026_07.swift in Sources */,
+				E064F90830C3D00000063CA5 /* Puzzle_2026_08.swift in Sources */,
+				E064F90930C3D00000063CA5 /* Puzzle_2026_09.swift in Sources */,
+				E064F90A30C3D00000063CA5 /* Puzzle_2026_10.swift in Sources */,
+				E064F90B30C3D00000063CA5 /* Puzzle_2026_11.swift in Sources */,
+				E064F90C30C3D00000063CA5 /* Puzzle_2026_12.swift in Sources */,
 				E07D7FC02EDE3CA700E48DE7 /* Puzzle_2025_01.swift in Sources */,
 				E07D7FC12EDE3CA700E48DE7 /* Puzzle_2025_02.swift in Sources */,
 				E07D7FC22EDE3CA700E48DE7 /* Puzzle_2025_03.swift in Sources */,
@@ -1943,10 +2021,12 @@
 				E0FBC5922B1E60FF005F4414 /* Puzzle_2023_15.swift in Sources */,
 				E0FBC58C2B1E60F2005F4414 /* Puzzle_2023_13.swift in Sources */,
 				E01DA9FA23A2B84E00656E6E /* GCD.swift in Sources */,
+				E064F8EF30C3CBEA00063CA5 /* AdventOfCode2026Tests.swift in Sources */,
 				E09F0E452942CD5B00F60128 /* Puzzle_2022_19.swift in Sources */,
 				E01B0D7F2D052FBD0041A5C9 /* Puzzle_2024_04.swift in Sources */,
 				E0791927258A3AFC00008DF8 /* Puzzle_2020_16.swift in Sources */,
 				E0AE8B37275E9B2300D3E4FF /* Puzzle_2021_20.swift in Sources */,
+				E064F8E130C3C9D800063CA5 /* Puzzle_2026_06.swift in Sources */,
 				E0EB01622590DC090055C4BB /* Puzzle_2020_21.swift in Sources */,
 				E0D5E3072940D261008A1D25 /* Puzzle_2022_07.swift in Sources */,
 				E0F4FA62239D956B002F51A8 /* Puzzle_2019_01.swift in Sources */,
@@ -1979,16 +2059,19 @@
 				E0A8500A23C1357100947CA3 /* Puzzle_2018_17.swift in Sources */,
 				E09F0E2A2942CD0000F60128 /* Puzzle_2022_10.swift in Sources */,
 				E07EBDBB2409B32100236098 /* Puzzle_2015_15.swift in Sources */,
+				E064F8D530C3C92000063CA5 /* Puzzle_2026.swift in Sources */,
 				E01DA9F323A27E1200656E6E /* Particle3D.swift in Sources */,
 				E0BE77042D2F1C210090B11D /* Puzzle_2024_22.swift in Sources */,
 				E0AE8B3D275E9B3300D3E4FF /* Puzzle_2021_22.swift in Sources */,
 				E03F8D8D23F06A8700CB1644 /* Puzzle_2016_06.swift in Sources */,
 				E0FF7E392D28E1A3003D29E2 /* Puzzle_2024_20.swift in Sources */,
+				E064F8E730C3CA1800063CA5 /* Puzzle_2026_09.swift in Sources */,
 				E09F0E572942CD9300F60128 /* Puzzle_2022_25.swift in Sources */,
 				E0B9D8B22405B8A400956EAD /* Puzzle_2015_12.swift in Sources */,
 				E0F4FA69239D95FE002F51A8 /* Stack.swift in Sources */,
 				E07F9C342D2615AA00BBFF2E /* Puzzle_2024_17.swift in Sources */,
 				E060759723BA6F0000F048B0 /* Puzzle_2018_06.swift in Sources */,
+				E064F8E930C3CA3000063CA5 /* Puzzle_2026_10.swift in Sources */,
 				E09F0E362942CD2F00F60128 /* Puzzle_2022_14.swift in Sources */,
 				E0A669482B37776200983B7F /* Point2DTests.swift in Sources */,
 				E0ACFF002D2D91CF000F694C /* Puzzle_2024_21.swift in Sources */,
@@ -2035,9 +2118,11 @@
 				E06A402D257AA069005EB511 /* Puzzle_2020_04.swift in Sources */,
 				E0AE8B43275E9B5900D3E4FF /* Puzzle_2021_24.swift in Sources */,
 				E09F0E3C2942CD4000F60128 /* Puzzle_2022_16.swift in Sources */,
+				E064F8E330C3C9F300063CA5 /* Puzzle_2026_07.swift in Sources */,
 				E0BE571523F778960076E4D9 /* Puzzle_2016_21.swift in Sources */,
 				E0BCD3FD2D07E4ED008C9189 /* Puzzle_2024_06.swift in Sources */,
 				E02021212D0F9A76008061DA /* Puzzle_2024_14.swift in Sources */,
+				E064F8DB30C3C9A500063CA5 /* Puzzle_2026_03.swift in Sources */,
 				E0A1B46823A135FE0067C582 /* DoubleExtensions.swift in Sources */,
 				E0D3EF0E23D3928D0064413A /* Puzzle_2017_08.swift in Sources */,
 				E0A8502223C26B3C00947CA3 /* Puzzle_2018_24.swift in Sources */,
@@ -2072,6 +2157,7 @@
 				E05DE08E276A91400010788E /* PriorityQueue.swift in Sources */,
 				E0BE571B23F77F140076E4D9 /* Puzzle_2016_23.swift in Sources */,
 				E0AC3EE8257E628300B4A65A /* Puzzle_2020_07.swift in Sources */,
+				E064F8D930C3C99000063CA5 /* Puzzle_2026_02.swift in Sources */,
 				E04F451F23F4DFF500EB3A26 /* Puzzle_2016_11.swift in Sources */,
 				E03F8D8723F060A800CB1644 /* Puzzle_2016_04.swift in Sources */,
 				E06950062D1DCC67009411B8 /* Puzzle_2024_16.swift in Sources */,
@@ -2116,6 +2202,7 @@
 				E0F4FA6C239D970C002F51A8 /* Puzzle_2019_02.swift in Sources */,
 				E048B559275D0EE900F5AEBF /* Puzzle_2021_05.swift in Sources */,
 				E0BE570C23F7725A0076E4D9 /* Puzzle_2016_18.swift in Sources */,
+				E064F8E530C3CA0700063CA5 /* Puzzle_2026_08.swift in Sources */,
 				E05DE090276A91520010788E /* Dijkstra.swift in Sources */,
 				E0A8501323C22C9F00947CA3 /* Puzzle_2018_20.swift in Sources */,
 				E0D7123823C2756D007B3E9C /* AdventOfCode2017Tests.swift in Sources */,
@@ -2128,12 +2215,14 @@
 				E0BE570F23F7753E0076E4D9 /* Puzzle_2016_19.swift in Sources */,
 				E067F1B323AAE831005C4D26 /* Puzzle_2019_16.swift in Sources */,
 				E09F0E4E2942CD7600F60128 /* Puzzle_2022_22.swift in Sources */,
+				E064F8EB30C3CA4200063CA5 /* Puzzle_2026_11.swift in Sources */,
 				E0FBC5832B1E60DA005F4414 /* Puzzle_2023_10.swift in Sources */,
 				E0FBC5B02B1E6163005F4414 /* Puzzle_2023_24.swift in Sources */,
 				E03FD50023BD21F60090A8B5 /* Puzzle_2018_12.swift in Sources */,
 				E04F452223F4E32A00EB3A26 /* Puzzle_2016_12.swift in Sources */,
 				E04ADE2324006828006BD59C /* Puzzle_2015_03.swift in Sources */,
 				E0D3EF0B23D390F50064413A /* Puzzle_2017_07.swift in Sources */,
+				E064F8DD30C3C9B600063CA5 /* Puzzle_2026_04.swift in Sources */,
 				E0FBC5982B1E6120005F4414 /* Puzzle_2023_16.swift in Sources */,
 				E020201323F78EC800217780 /* Puzzle_2015_02.swift in Sources */,
 				E0F4FA6F239D9716002F51A8 /* Puzzle_2019_05.swift in Sources */,
@@ -2158,6 +2247,7 @@
 				E0F4FA66239D95F1002F51A8 /* Point3D.swift in Sources */,
 				E0F4FA7B239DA3BA002F51A8 /* Puzzle_2018_01.swift in Sources */,
 				E0F4FA5D239D9401002F51A8 /* AdventOfCode2019Tests.swift in Sources */,
+				E064F8ED30C3CA5100063CA5 /* Puzzle_2026_12.swift in Sources */,
 				E0DAE21B2D131DEB002DDC63 /* Puzzle_2024_15.swift in Sources */,
 				E04ADE2924006DB9006BD59C /* Puzzle_2015_05.swift in Sources */,
 				E0FBC5AA2B1E6154005F4414 /* Puzzle_2023_22.swift in Sources */,
@@ -2170,6 +2260,7 @@
 				E0C294B3256DF2C700BAEE72 /* Puzzle_2020_01.swift in Sources */,
 				E0F4FA63239D95CA002F51A8 /* PuzzleBaseClass.swift in Sources */,
 				E0D5E30A29421BD8008A1D25 /* Puzzle_2022_08.swift in Sources */,
+				E064F8DF30C3C9C600063CA5 /* Puzzle_2026_05.swift in Sources */,
 				E02404F0257C19B400C2C9A0 /* Puzzle_2020_05.swift in Sources */,
 				E0CBC88823EF30C60002B5EA /* Puzzle_2017_22.swift in Sources */,
 				E0D7123323C2741E007B3E9C /* Puzzle_2017.swift in Sources */,
@@ -2208,6 +2299,7 @@
 				E0D6C1CC2B1D94AA002D0504 /* Puzzle_2023_04.swift in Sources */,
 				E06FD59D257FC204003BF596 /* Puzzle_2020_08.swift in Sources */,
 				E0FBC5772B1E60B9005F4414 /* Puzzle_2023_06.swift in Sources */,
+				E064F8D730C3C96600063CA5 /* Puzzle_2026_01.swift in Sources */,
 				E03FD4FD23BD205D0090A8B5 /* Puzzle_2018_11.swift in Sources */,
 				E0BE1EDF2D2827540007C200 /* Puzzle_2024_18.swift in Sources */,
 				E0FBC5742B1E60A9005F4414 /* Puzzle_2023_05.swift in Sources */,
