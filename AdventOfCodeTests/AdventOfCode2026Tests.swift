@@ -11,8 +11,8 @@ import XCTest
 final class AdventOfCode2026Tests: XCTestCase {
     public func test2026day01() {
         let part1 = Puzzle_2026_01().solvePart1()
-        XCTAssertEqual(part1, 2)
+        XCTAssertEqual(part1, 225_441_216)
         let part2 = Puzzle_2026_01().solvePart2()
-        XCTAssertEqual(part2, 2)
+        XCTAssertEqual(part2, 62_025_920)
     }
 }
