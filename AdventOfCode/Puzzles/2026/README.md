@@ -20,7 +20,7 @@ Links to other years:
 | :---: | :---: | :---: | :---: | :--- |
 | [1](https://adventofcode.com/2026/day/1) | [:book:](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2026/Puzzle_2026_01.swift) | :smile: | <1s | |
 | [2](https://adventofcode.com/2026/day/2) | [:book:](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2026/Puzzle_2026_02.swift) | :smile: | <1s | |
-
+| [3](https://adventofcode.com/2026/day/3) | [:book:](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2026/Puzzle_2026_03.swift) | :smile: | <1s | |
 ### Legend
 
 | Status | Time for solution | Next steps |
