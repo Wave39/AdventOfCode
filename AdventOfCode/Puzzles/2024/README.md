@@ -1,6 +1,7 @@
 # 2024
 
 Links to other years: 
+[2026](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2026/README.md) |
 [2025](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2025/README.md) |
 2024 | 
 [2023](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2023/README.md) |
