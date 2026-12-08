@@ -21,6 +21,8 @@ Links to other years:
 | [1](https://adventofcode.com/2026/day/1) | [:book:](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2026/Puzzle_2026_01.swift) | :smile: | <1s | |
 | [2](https://adventofcode.com/2026/day/2) | [:book:](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2026/Puzzle_2026_02.swift) | :smile: | <1s | |
 | [3](https://adventofcode.com/2026/day/3) | [:book:](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2026/Puzzle_2026_03.swift) | :smile: | <1s | |
+| [4](https://adventofcode.com/2026/day/4) | [:book:](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2026/Puzzle_2026_04.swift) | :smile: | <1s | I had to have a conversation with Claude on the strategy for this one, and with its help I was able to fashion a function that runs fast enough. |
+
 ### Legend
 
 | Status | Time for solution | Next steps |
