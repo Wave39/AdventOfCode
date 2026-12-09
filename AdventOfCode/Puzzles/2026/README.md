@@ -23,6 +23,7 @@ Links to other years:
 | [3](https://adventofcode.com/2026/day/3) | [:book:](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2026/Puzzle_2026_03.swift) | :smile: | <1s | |
 | [4](https://adventofcode.com/2026/day/4) | [:book:](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2026/Puzzle_2026_04.swift) | :smile: | <1s | I had to have a conversation with Claude on the strategy for this one, and with its help I was able to fashion a function that runs fast enough. |
 | [5](https://adventofcode.com/2026/day/5) | [:book:](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2026/Puzzle_2026_05.swift) | :smile: | 1s | |
+| [6](https://adventofcode.com/2026/day/6) | [:book:](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2026/Puzzle_2026_06.swift) | :smile: | <1s | Claude did a much better job at solving part 2 than my feeble attempt at a BFS. |
 
 ### Legend
 
