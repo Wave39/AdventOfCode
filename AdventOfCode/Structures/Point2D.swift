@@ -279,4 +279,9 @@ public struct Point2D: Hashable, Sendable, CustomStringConvertible, Comparable {
         case .SouthEast: self + .init(x: steps, y: steps)
         }
     }
+
+    public func midpoint(to pt: Point2D) -> Point2D {
+        // Uses self + delta/2 rather than (a+b)/2 to avoid overflow on huge coordinates
+        Point2D(x: x + (pt.x - x) / 2, y: y + (pt.y - y) / 2)
+    }
 }
