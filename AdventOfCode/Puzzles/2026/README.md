@@ -25,6 +25,7 @@ Links to other years:
 | [5](https://adventofcode.com/2026/day/5) | [:book:](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2026/Puzzle_2026_05.swift) | :smile: | 1s | |
 | [6](https://adventofcode.com/2026/day/6) | [:book:](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2026/Puzzle_2026_06.swift) | :smile: | <1s | Claude did a much better job at solving part 2 than my feeble attempt at a BFS. |
 | [7](https://adventofcode.com/2026/day/7) | [:book:](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2026/Puzzle_2026_07.swift) | :smile: | <1s | Claude did a much better job at solving part 2 than my feeble attempt at processing the elements. |
+| [8](https://adventofcode.com/2026/day/8) | [:book:](https://github.com/Wave39/AdventOfCode/blob/master/AdventOfCode/Puzzles/2026/Puzzle_2026_08.swift) | :smile: | <1s | Claude did a much better job at solving part 2 than my feeble attempt at walking through the indices to figure out what letter was where. |
 
 ### Legend
 
