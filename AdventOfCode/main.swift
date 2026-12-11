@@ -11,7 +11,7 @@ import Foundation
 // Use empty string for console entry of date, "today" for the current date, or "MMMM DD" for a specific day
 //let puzzleSelection = ""
 //let puzzleSelection = "today"
-let puzzleSelection = "2026 08"
+let puzzleSelection = "2026 09"
 
 print("")
 print("Welcome to BP's Advent Of Code Solution Machine.")
