@@ -434,6 +434,10 @@ public extension String {
         return retval
     }
 
+    func parseIntoStringArray(separator: String, omitEmptyStrings: Bool = true) -> [String] {
+        self.split(separator: separator, omittingEmptySubsequences: omitEmptyStrings).map(String.init)
+    }
+    
     func rangesOfString(searchString: String) -> [Range<String.Index>] {
         let _indices = indices(of: searchString)
         let count = searchString.count

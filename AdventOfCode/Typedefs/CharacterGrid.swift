@@ -100,6 +100,43 @@ public extension CharacterGrid {
         return retval
     }
 
+    /// Breadth-first search for the fewest orthogonal steps from `start` to the nearest cell containing `target`.
+    /// Returns nil if no such cell is reachable.
+    func shortestSteps(from start: Point2D, to target: Character, walls: Set<Character> = ["#"]) -> Int? {
+        shortestSteps(from: start, walls: walls) { characterAtPoint($0) == target }
+    }
+
+    /// Breadth-first search for the fewest orthogonal steps from `start` to `end`.
+    /// Returns nil if `end` is not reachable.
+    func shortestSteps(from start: Point2D, to end: Point2D, walls: Set<Character> = ["#"]) -> Int? {
+        shortestSteps(from: start, walls: walls) { $0 == end }
+    }
+
+    private func shortestSteps(from start: Point2D, walls: Set<Character>, isGoal: (Point2D) -> Bool) -> Int? {
+        guard pointIsValid(start) else { return nil }
+
+        var queue: [(point: Point2D, steps: Int)] = [(start, 0)]
+        var visited: Set<Point2D> = [start]
+        var head = 0
+        while head < queue.count {
+            let (point, steps) = queue[head]
+            head += 1
+            if isGoal(point) {
+                return steps
+            }
+
+            for direction in CompassDirection.orthogonal {
+                let next = point.moved(to: direction)
+                if pointIsValid(next) && !visited.contains(next) && !walls.contains(characterAtPoint(next)) {
+                    visited.insert(next)
+                    queue.append((next, steps + 1))
+                }
+            }
+        }
+
+        return nil
+    }
+
     func findFirstLetter() -> Point2D? {
         for y in 0..<height {
             for x in 0..<width {
