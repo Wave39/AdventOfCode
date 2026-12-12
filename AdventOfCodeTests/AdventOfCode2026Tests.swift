@@ -86,4 +86,9 @@ final class AdventOfCode2026Tests: XCTestCase {
         XCTAssertEqual(part2, 129_567_849_907_352)
     }
 
+    public func test2026day12() {
+        let part1 = Puzzle_2026_12().solvePart1()
+        XCTAssertEqual(part1, 992_837_375_367_356)
+    }
+
 }

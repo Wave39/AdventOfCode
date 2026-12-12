@@ -33,11 +33,9 @@ public class Puzzle_2026_08: PuzzleBaseClass {
 
         var password = seed
         var step = 1
-        print(password)
         while password.count < start + length {
             let substr = password[(step - 1)...(step - 1 + step - 1)].reversed()
             password += substr
-            print(password)
             step += 1
         }
 

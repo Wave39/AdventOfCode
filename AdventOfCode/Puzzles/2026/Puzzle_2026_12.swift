@@ -12,38 +12,1740 @@ public class Puzzle_2026_12: PuzzleBaseClass {
     public func solve() {
         let part1 = solvePart1()
         print("Part 1 solution: \(part1)")
-
-        let part2 = solvePart2()
-        print("Part 2 solution: \(part2)")
     }
 
     public func solvePart1() -> Int {
-        solvePart1(str: Puzzle_Input.test)
-    }
-
-    public func solvePart2() -> Int {
-        solvePart2(str: Puzzle_Input.test)
+        solvePart1(str: Puzzle_Input.final)
     }
 
     private func solvePart1(str: String) -> Int {
-        let arr = str.parseIntoIntArray()
-        return arr.count
+        fewestSteps(str: str, expansions: 8)
     }
 
-    private func solvePart2(str: String) -> Int {
-        let arr = str.parseIntoIntArray()
-        return arr.count
+    private typealias DoorDistances = [[Int]]
+
+    private struct Room {
+        var template: [[Character]] = []
+        var diagram: [[Character]] = []
+    }
+
+    // Doors are numbered 0 = north, 1 = south, 2 = west, 3 = east.
+    private let unreachable = Int.max / 4
+
+    /// The fully expanded map is far too large to walk, but every room, at every level of
+    /// expansion, only has one useful doorway per side (the middle one; all the others are
+    /// dead ends). So each room can be boiled down to a 4x4 table of door-to-door distances,
+    /// and the table for a room at one level can be built from the tables of the 25 rooms
+    /// in its template at the level below.
+    private func fewestSteps(str: String, expansions: Int) -> Int {
+        let rooms = parseRooms(str: str)
+
+        // Level 0: the rooms deployed in mundane mode.
+        var distances: [Character: DoorDistances] = [:]
+        for (name, room) in rooms {
+            distances[name] = mundaneDistances(diagram: room.diagram)
+        }
+
+        // The starting recursive deployment, plus one more level for each recursive expansion.
+        for _ in 0...expansions {
+            var next: [Character: DoorDistances] = [:]
+            for (name, room) in rooms {
+                next[name] = recursiveDistances(template: room.template, distances: distances)
+            }
+
+            distances = next
+        }
+
+        let retval = distances["T"]![2][3]
+        return retval >= unreachable ? -1 : retval
+    }
+
+    private func parseRooms(str: String) -> [Character: Room] {
+        var rooms: [Character: Room] = [:]
+        var name: Character = " "
+        for line in str.components(separatedBy: .newlines) {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.isEmpty {
+                continue
+            }
+
+            if trimmed.hasPrefix("Room \"") {
+                name = Array(trimmed)[6]
+                rooms[name] = Room()
+            } else if rooms[name]!.template.count < trimmed.count {
+                rooms[name]!.template.append(Array(trimmed))
+            } else {
+                rooms[name]!.diagram.append(Array(trimmed))
+            }
+        }
+
+        return rooms
+    }
+
+    /// Breadth-first search inside a single mundane room, from each door to the other three.
+    private func mundaneDistances(diagram: [[Character]]) -> DoorDistances {
+        let size = diagram.count
+        let doors: [(row: Int, col: Int)] = [
+            (0, diagram[0].firstIndex(of: ".")!),
+            (size - 1, diagram[size - 1].firstIndex(of: ".")!),
+            (diagram.firstIndex(where: { $0[0] == "." })!, 0),
+            (diagram.firstIndex(where: { $0[size - 1] == "." })!, size - 1),
+        ]
+
+        var retval: DoorDistances = []
+        for door in doors {
+            var steps = Array(repeating: Array(repeating: unreachable, count: size), count: size)
+            steps[door.row][door.col] = 0
+            var queue = [door]
+            var queueIndex = 0
+            while queueIndex < queue.count {
+                let (row, col) = queue[queueIndex]
+                queueIndex += 1
+                for (dRow, dCol) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
+                    let (newRow, newCol) = (row + dRow, col + dCol)
+                    if newRow >= 0 && newRow < size && newCol >= 0 && newCol < size
+                        && diagram[newRow][newCol] == "." && steps[newRow][newCol] == unreachable {
+                        steps[newRow][newCol] = steps[row][col] + 1
+                        queue.append((newRow, newCol))
+                    }
+                }
+            }
+
+            retval.append(doors.map { steps[$0.row][$0.col] })
+        }
+
+        return retval
+    }
+
+    /// Dijkstra over the doors of the rooms in a template, where crossing a room costs whatever
+    /// its table from the level below says and stepping through a doorway into the next room costs 1.
+    private func recursiveDistances(template: [[Character]], distances: [Character: DoorDistances]) -> DoorDistances {
+        let size = template.count
+        let middle = size / 2
+        // For each door: the direction it leads in, and the door it arrives at in the next room.
+        let exits: [(dRow: Int, dCol: Int, arrivesAt: Int)] = [(-1, 0, 1), (1, 0, 0), (0, -1, 3), (0, 1, 2)]
+        let outerDoors: [(row: Int, col: Int, door: Int)] = [(0, middle, 0), (size - 1, middle, 1), (middle, 0, 2), (middle, size - 1, 3)]
+
+        func nodeIndex(_ row: Int, _ col: Int, _ door: Int) -> Int {
+            (row * size + col) * 4 + door
+        }
+
+        var retval: DoorDistances = []
+        for start in outerDoors {
+            var best = Array(repeating: unreachable, count: size * size * 4)
+            var queue = PriorityQueue<(steps: Int, node: Int)>(sort: { $0.steps < $1.steps })
+            let startNode = nodeIndex(start.row, start.col, start.door)
+            best[startNode] = 0
+            queue.enqueue((0, startNode))
+            while let (steps, current) = queue.dequeue() {
+                if steps > best[current] {
+                    continue
+                }
+
+                let (row, col, door) = (current / 4 / size, current / 4 % size, current % 4)
+
+                // Cross this room to one of its other doors.
+                let table = distances[template[row][col]]!
+                for otherDoor in 0..<4 where table[door][otherDoor] < unreachable {
+                    let node = nodeIndex(row, col, otherDoor)
+                    if steps + table[door][otherDoor] < best[node] {
+                        best[node] = steps + table[door][otherDoor]
+                        queue.enqueue((best[node], node))
+                    }
+                }
+
+                // Step through this door into the neighboring room.
+                let exit = exits[door]
+                let (newRow, newCol) = (row + exit.dRow, col + exit.dCol)
+                if newRow >= 0 && newRow < size && newCol >= 0 && newCol < size {
+                    let node = nodeIndex(newRow, newCol, exit.arrivesAt)
+                    if steps + 1 < best[node] {
+                        best[node] = steps + 1
+                        queue.enqueue((steps + 1, node))
+                    }
+                }
+            }
+
+            retval.append(outerDoors.map { best[nodeIndex($0.row, $0.col, $0.door)] })
+        }
+
+        return retval
     }
 }
 
 private class Puzzle_Input: NSObject {
     static let test = """
-Line 1
-Line 2
+Room "T":
+
+92tt9
+2929t
+TTt2T
+ttt29
+99t9t
+
+##.##
+##..#
+..#..
+#...#
+##.##
+
+
+Room "t":
+
+t9tt9
+9t2tt
+t9t9t
+tt22t
+9tt29
+
+##.##
+##..#
+..#..
+#..##
+##.##
+
+
+Room "9":
+
+92229
+ttt9t
+t2ttt
+t9t29
+9tt9t
+
+##.##
+###.#
+..#..
+#.###
+##.##
+
+
+Room "2":
+
+92299
+222t2
+222t2
+9t222
+29229
+
+##.##
+#..##
+..#..
+##..#
+##.##
 """
 
     static let final = """
-Line 1
-Line 2
+Room "F":
+
+KbKJKmfKBvBFdmk9Kbc
+DhsRJbRJHbKGNKhKpKW
+DWKvV9HkmJjRrFgqDdq
+swKTcbKG9JbJb2rJPHf
+KwbKDWDhbKdTmbJcpbW
+pHVwrwsVtH2KJ9TwgKW
+JKmVTRJcG9m2KbfhscD
+bKBTcPfWhjTJDbtH9HR
+r9RKS9tVHSmKPfbJMB2
+mkRpqJwpMVkJd2JFbsk
+KJbPKbRKGcrBvJbtT9w
+n9kTmMHbDWbN9MchbBw
+DjRJBqdkwgbGbKJWJQh
+bhKbwpwbWrfskfpwpTC
+bJbJqWnFPKhjCDKhWjC
+Pcs9mwDnMKDJhKJ2WDK
+bvBkBRWbPJbK2KBkChb
+jmwhJbG9T9KJbTqJbgC
+bJ2JKmvTmMTVJKmT9Qb
+
+#########.#########
+#.....#.#...#.#...#
+#####.#.#.#.#.#.###
+#.#.......#.#...#.#
+#.###.#######.###.#
+#.....#.......#...#
+#.#########.###.###
+#.#...............#
+###.#.#.###.###.###
+..#.#.#.#.....#.#..
+#.###.#######.#.#.#
+#.......#.....#.#.#
+#.#.#.#####.#.#.#.#
+#.#.#...#...#.#.#.#
+#.#.#.#####.#.#.#.#
+#.#.#.#.#...#.#.#.#
+#.###.#.###.#.#.#.#
+#.#.....#...#.#.#.#
+#########.#########
+
+Room "j":
+
+JKbJKm9mfrMBk9MBbJf
+WDWPFJKmvmqhgFbsmJD
+DhDKPHfJK9fDWgTmbKW
+PRG2JKPNKJhKJbpbJwh
+JwWKhWKDbGV9KdqdKn2
+JhWhDWnQWgTmTVMNMSF
+sChsvHRKPS9mTKJKbKb
+pvqKJ9RscDdm9MfpB9f
+DbKV9mHFWgHBbJsQnFD
+RGKbmTfgVSKn9TKbJbs
+nvfpTmHtcbKVMTMVm9c
+WbDbJBmwgm9KPfrk9Kh
+nCJbjRp2GbdBcrbsKjR
+DhbNRbKpSBCKsMmcbJW
+WgKbgJdCKhn9fsFsvFK
+JWKTSbhGFWPfGcsTFGc
+pS9cgFDWDGbhbgMFJWh
+DrJhDhKWDgcGfbWGbJh
+KJ9qJbKqJhKJPKJrmKb
+
+#########.#########
+#.#...#.........#.#
+#.###.#.#########.#
+#.....#.#...#.#...#
+#####.###.###.#.###
+#.#.#.#...........#
+#.#.#.#.#.#####.###
+#...#.#.#...#.#...#
+###.#.#.#####.###.#
+..#.......#.....#..
+#.#.#.#.#.#.#######
+#.#.#.#.#.........#
+#.#####.#.###.#####
+#.#.....#...#.....#
+#.#.#.###.#.#######
+#.#.#.#...#.......#
+###.#.###.#.#####.#
+#...#...#.#.....#.#
+#########.#########
+
+Room "r":
+
+bkKdmKbfKsBbKpJKdJb
+KrkVTbJhWJGbrwjVSMq
+hKRdJKWrwDhJKhDbKsb
+hJChJWscnv2Dnv2gbKJ
+ncWDWrfWgKJstmTvfDW
+JsNHqbrVNJG9QjbJsVQ
+pbWjbDJKwJDpbgmH9bK
+nJGVJWPcDgVvbhKbjT2
+g9NMKWbHChpm9HwGNMf
+SbWhbv9mwDG9mbs2KWP
+GJKPbJ9kSvST9BmTbJK
+hdKjmTkwrFn9KP9bdJW
+ntcWbMwJbhnBJpm9V92
+hDJgcJbdSwDKdVm9bjJ
+DWJ2bKTQJWnmqj9Tm2J
+WhbJm9fKm2s9kN9JpJh
+bJsTfJVmkKpbKsBMVMw
+p9mTv9mTvMvJbJKrKJK
+rJb9m9T9TST9HVTmT9b
+
+#########.#########
+#...#...#.#.#.....#
+#.#.###.#.#.#.###.#
+#.#.#.....#.#...#.#
+#.###.#####.#.#####
+#.......#.#.#...#.#
+#####.###.#.#.###.#
+#.#.#.#.#...#.....#
+#.#.#.#.#.###.#####
+....#.#.#.#.#...#..
+#.###.#.#.#.#.###.#
+#.#...#.........#.#
+#####.###.#.#####.#
+#.#.......#.......#
+#.###.#.###########
+#.#...#.#.#.....#.#
+#.#.#.###.#.#####.#
+#...#.#...........#
+#########.#########
+
+Room "S":
+
+dbJcbmTfd2bJbJKjmBb
+DbKrcbKRnbPwDWGVJrF
+hDskQrcnvm9qDhDJpFh
+DhKVmkVSTJbKRDGvqJD
+DWbT92bgJbWp2nSBMKD
+PVmcJMHSmNQnJWKJrJK
+JcjS9qbhKJbDKhdm9Kb
+JvqbJTNCWJhDGHtTMT2
+Jm9kcJ2DhDGStFrJbJc
+FJfJhb9vSCWbKPTKJbn
+DJhJhKTBCsVcjbjTQgq
+DPCsHB9Cs9JPHfnJjtK
+PFPT9qdNk9BMJPHk2KJ
+JHcK9kqWgJhGBmJbKdQ
+b9wjk2d2nbDbgkM9VHf
+KBtQWdvfrfnbJhnTkJK
+bwWdQgbGfDnBFWGbGkc
+b2KJpqbCKbDhDKsFJbD
+KT9mQJmVTFJKrmKbKTQ
+
+#########.#########
+#.........#.#...#.#
+#######.###.#.###.#
+#...#...#.#...#...#
+###.#.###.#.###.###
+#.#.#.....#.....#.#
+#.#.#####.#.#####.#
+#.......#.........#
+#.#####.#.###.#.#.#
+..#.........#.#.#..
+###.###.#.#.#.###.#
+#.....#.#.#.#...#.#
+###.#.#.###.#.###.#
+#...#.#...#.#...#.#
+#.###.#.###.#.#####
+#...#.#...#.#.....#
+#.#.#.#####.###.###
+#.#.#.....#.#.....#
+#########.#########
+
+Room "Q":
+
+Jdm9TfJFKsTcd9mT9mJ
+WbJ9mCJHVTFswpT9fbc
+WbFbJNbJKbvmCgmJPm2
+DKsRKVcsHT9chWKJdTK
+hDKRKB2JbfbsRnvqgTc
+WDbwJhKDbPvfDgbdHJK
+DPmRDWDswbmNRWJnTJb
+Pm9wPVwJWb9RKnvVKJC
+pT9HFKHVvmcnmHMTbKR
+qbT9wK9mcKNVFJnBFKv
+JKbkS9MmtktJsCbWP9K
+WP9qKbtJbWGbpSbrm9b
+nTfJKMqKdCgbKGMk9MF
+JKCDbQdVRWnkJhJsFDh
+JbSRKfKpqbhgKgTbKJD
+rcbPcWbQKfbPbKp9bJK
+pv9TvRbJ9tTbKcG9kVF
+DKmT9CDKfDbdTHvFscJ
+bKmT9VvTVSvHmTJPbPJ
+
+#########.#########
+#.........#...#...#
+#######.#####.#.###
+#.....#.#.#...#.#.#
+#.###.#.#.###.#.#.#
+#.#.#...#.#.#...#.#
+###.###.#.#.#.###.#
+#.............#.#.#
+#############.#.#.#
+....#.#.......#.#..
+###.#.#.###.#.#.###
+#.#.....#...#.....#
+#.#.###.###.#.#.#.#
+#...#...#.#.#.#.#.#
+#######.#.###.#.#.#
+#.....#.#...#.#.#.#
+#.#.#.###.###.#.###
+#.#.#.....#...#...#
+#########.#########
+
+Room "H":
+
+KmfbKbfjbnfKbdKbJFK
+bTSVCJrRp2JWn2dQKWh
+bJbKPCbDhKJWDbhbhDW
+PvTwbRPChDhGVQhWsHR
+KbKHmVmt2DhWbKWhJFD
+rHmTFJcPkVqnVHQgKGQ
+JK9mwKHfDKjQpJKGTvf
+rkFKVkmvVwWjvbnvBbK
+JqrB9qJk9NtvmTVbPbK
+T9fbK9FbdCscbKjTKjV
+KmvT9kHcWDpSNVHmJgJ
+KmTMmqdtChWhnmKbdvb
+d9BQjMqWJWDJnMmvHmb
+hp2bwJKvKDgKDn9mMBf
+WKbTwJBbKbPKbgcdwbD
+DbTm2JvFsfpTJhDbhdR
+DJmBm9cDbWnmfWgKJbh
+KbKQjMtNSNHKJDPMkFW
+bV9mQKJbKnT9brJKJbK
+
+#########.#########
+#...#.#.#...#.....#
+#.###.#.#.###.#####
+#.....#.#.#.....#.#
+#####.#.#.#.#####.#
+#.#...........#...#
+#.#########.#.#.#.#
+#.#...#.....#...#.#
+#.###.###.#########
+..#.#.#.......#....
+#.#.#.###.#####.###
+#.....#.......#.#.#
+###.#.#.#.#.###.#.#
+#.#.#...#.#...#.#.#
+#.###.#.#.#####.#.#
+#.#...#.#.........#
+#.#########.#######
+#.........#.......#
+#########.#########
+
+Room "h":
+
+bJKTmTFbFr9cJpm9mTK
+sNbJcJDbWKJwGqdmJjJ
+JDK9NwstRnTHVkvTmQK
+WGKb2rfKgHMmfgmbKB2
+WDKJ9TVFgcPbJhjFbCK
+Dhsfb9cDhr9bJKDbJGR
+gVbDJTVwGmbjvJr9wDK
+WJTVT9TvNbJgJbJ9t2K
+GKJbpMk9tJWsMQJbNmq
+SFPV2DhJN9tmNT2JtMB
+hDKkTRbKtcGbnFJBRhJ
+KbKQJKbBwJgcKJjwWnf
+KTm9RJmwDjQnBchKhKD
+d9TkNM9qhJbChWbptKD
+bJM2bWJktcp2KGfKGKJ
+b9tcJwjQDWhjMCnFrKJ
+Jb2DjQhjCDWbhbKnT9C
+nBTCbJQKJbJKCKBtBbD
+KbKvmKb9Tk9mHKbJsJb
+
+#########.#########
+#.........#.#.#...#
+#.#.###.###.#.###.#
+#.#.#.#...#.#.#...#
+#####.#.###.#.#.###
+#.....#.....#.#...#
+#####.#####.#.###.#
+#.....#.#.#.#.#...#
+#####.#.#.#.#.###.#
+..#.#.........#....
+#.#.#######.#####.#
+#...#.........#...#
+#.#####.###.#.#.###
+#...#.#.#...#.#...#
+#.###.###.###.#####
+#.#.#.....#.....#.#
+#.#.###.#####.###.#
+#.....#...#.......#
+#########.#########
+
+Room "M":
+
+p9TMT9kTBqbJdbKbJKb
+JbKQJMCbQdqgHTHv2g2
+JRJTm2DKBHbhKJbd9vc
+JVBm9mwJSbKS2WDnKbW
+bJ2JbKqbRbMqpHQg9Qb
+P9fPwJbJPchJhKbG9mK
+b9RJvVvHTRhnqWGHkmK
+jfGk9FJfKwnH9VtJrBf
+Jr2hKHBSmSNMBcskcWh
+FK9QbJChjCWDWnKbDhG
+GmcbVBRWKJWDWg9bKWK
+WbHTk2hgkKJKbGTfJsJ
+Jd9ktfhKWjFdkScgvBf
+JwbqWDgKg2KbWDWrKbD
+dCK9CDsKGJbJQDgTMcD
+JhKBRnfpv9qjbWncWhW
+dRJChWbG9TBvKDWDWhD
+hPJKhgFrcbGfbRJDbWD
+bKmTQJrbrRbrJPJrJKb
+
+#########.#########
+#.#.#.......#.#.#.#
+#.#.#####.###.#.#.#
+#...#...#...#.#...#
+###.###.#####.###.#
+#.......#.#.#.#.#.#
+#.#####.#.#.#.#.#.#
+#.#.....#...#.....#
+#.#.#.#.###.#.###.#
+..#.#.#.........#..
+#########.#.#####.#
+#...#.....#.....#.#
+###.###.#.#.#####.#
+#...#.#.#.#.....#.#
+###.#.###.#.#.#####
+#.........#.#.....#
+#.#.#.#######.#.#.#
+#.#.#...#.....#.#.#
+#########.#########
+
+Room "c":
+
+K9Mk9mFJFg9MmbJK9kK
+bTqhKmN9tHfJbd2JbWK
+jT92JmQdtJKJDgmwhDh
+KbfJKb9qKJKDgVKPVHq
+KbDWs9m9THVChjKpbdb
+rNSvfbJK9cbwWG9HKrf
+K2JKgQPmfscgVvJbKd2
+Kd9ChbKFDbNVBbKRhGJ
+WKJSVwpSqJwKbJKrNCb
+CjmCKHQrMkNVB2scbGV
+GNJKbT9MRDgFsJKWbPF
+DGJKTmfbKbDrM9HwhbJ
+KDbmcjHkMkCjvmFstvK
+KwdBtvfbDJDg9fscPkc
+JbWbWdqKRJwnFnbnKWh
+nMvKWgKd2J2hDgfPfKD
+KgbpCWJSFKkwJWhpQpC
+JgFbDgbJWKRnbJbJjRW
+rqKJQsJbqjQsTJKm2JK
+
+#########.#########
+#.................#
+#.#.###########.###
+#.#...#...#...#...#
+#.#######.#.#######
+#.#...............#
+#######.#.###.#####
+#.......#...#.#...#
+#.#.#.###.#.###.###
+..#.#.#...#.#......
+#.#.#.#####.###.#.#
+#.#.#.#.......#.#.#
+#.###.###.#.#.#####
+#...#.#...#.#.....#
+#.###.#.###.###.#.#
+#.#...#...#.#.#.#.#
+#.###.#.#####.###.#
+#...#.#.#.........#
+#########.#########
+
+Room "B":
+
+JBkB9mBmkRdT9JdBTBF
+jqWJKTwdQgNB9kRGJKJ
+bJQKm9qJbCKWJbKsMkc
+JkTfKTmTmQKrV9bKJhJ
+KRjHmfbfKJWKp9JDbrJ
+JwDJTwKDhDWn2bJGv9b
+bQJbfrVHVRhDp2hDJbc
+KT9fhJmTcDWnHbnCG92
+jTmvH9FJstHV9mCPqKb
+qJ9cbJPH9NT9FbKJjqn
+JTmtCPBkmRd9vHmHVKW
+bJTCsmwWKqgB9k9kMmQ
+Pm9wdmCrbK2WdNJWn9f
+bkMCbjvBfKmRWsbKnbK
+KbKbjQJCgJKCGTmfPTc
+skTmHJjRDJMwgkbg9fD
+p2bMkMqWnJDhbnJKJRD
+bj9RKrbJnbhnbgB9JhD
+KqJ2JT9mvfJKb2smbJb
+
+#########.#########
+#.........#.......#
+###########.###.#.#
+#.....#.#.....#.#.#
+#####.#.#.###.#####
+#.........#.#.....#
+#########.#.#####.#
+#...............#.#
+#.#.#####.###.###.#
+..#.#.......#...#..
+#######.#.#########
+#.#.....#.........#
+#.###.#.###.###.#.#
+#.....#...#...#.#.#
+#.#.###.###.#.#####
+#.#...#.#...#.....#
+###.#.#.###.#.#####
+#...#.#.#...#.....#
+#########.#########
+
+Room "P":
+
+bKJmfJfdT2j9Jdm9fjb
+rHcKtTvNbKWdBtKbPHF
+KmvTqKJNKGvqJKp2bJb
+KfJbTRbGTV9mkJgKnqJ
+bWhbKG2nTJjJKbgbg9q
+nQhsCsfWpT2JdHVJGbJ
+WJPfhbnHqJKgv9mTVmQ
+GHTHvVNKbWg2dT9MmKJ
+KJKbBMtfDGv9vBKrm9C
+fnNMQWDstVmbKJjKpbs
+DhDbdwJKt9Kpv9vmV9J
+hDhbqhJBtk9RjB9FJdb
+hDWKTqd2KhdtQPbPVtF
+DhJKJTNfbQbgmKp9bJb
+bhJtkmQJKkJsm92bKbK
+JCKRhbJbfDjmKd9SHN2
+KCKqhDWJgHvfpQbgfrb
+Ktcb2svtN9JPtTwWrmK
+K2bKm9m2PM9KrKJP9mb
+
+#########.#########
+#.........#.#...#.#
+#.#########.###.#.#
+#...#.....#.#...#.#
+#.#####.###.#.###.#
+#.#.......#.......#
+#.#####.###.#######
+#.....#.....#.....#
+#####.###.###.#####
+..#...........#....
+#.###.###.#####.###
+#...#.#...........#
+#.#.#.#.#.#.#.#####
+#.#.#.#.#.#.#...#.#
+#.#######.#.#####.#
+#.#.#.#...#.#.....#
+###.#.#####.#.###.#
+#.........#.....#.#
+#########.#########
+
+Room "t":
+
+pMmkJbJKJvfJKpKdT9b
+DJdVB2sRjKPRDgKWjKJ
+bJbJCJcDhJBH2WKhGKD
+Jv9cWKsRWJRJKnVvHM2
+b9mVRWJWDbDWgVm9fnb
+dJbKVRWDn2nVHkTKJDK
+nJhbFsCDWbn9JbpTbrQ
+hbV9HTCWG2n9TkRbjBK
+r9kmTFPVN92JKJrHRJK
+TFJKmvMmSBKGqbjcbdH
+KhJFJfWjwskSmtRrMvF
+gSmCKg2WJKwWKJKJPFK
+hWbHVCdNTJbnHbJDbsJ
+bJbTkwhnkMJgMTSVN9K
+Jd9MwhDWDPFhGbhbgmJ
+hbJCbhWhgbhKnfG2gBJ
+DbKRjCWhgKscDWGFbGb
+nSmCKbDWrFdqhDbrcPK
+KJbH9KbPJDKJqPTKr9K
+
+#########.#########
+#...............#.#
+#####.#.#########.#
+#.....#...#.......#
+#.###.#.###.#######
+#.#...#...#.#.#...#
+#####.#####.#.#.#.#
+#...#...#.#.....#.#
+###.###.#.#.#####.#
+..#.#.......#...#..
+#.#.#.###.###.#####
+#.....#...........#
+###.#.#.###.#######
+#...#.#.#.#.#.#.#.#
+#.#.#.#.#.#.#.#.#.#
+#.#.#.#...#...#...#
+#.#.#.#.#.#####.###
+#.#.#.#.#.........#
+#########.#########
+
+Room "v":
+
+KcKb9m9fbWJKJMcpTKJ
+bHNbKbJPtqgwbQhGT9R
+KJWbhPVFhbRJKJtQbJb
+DsHCPTfrSJhKCKRjSqJ
+DKbHTFWbv9NmqKg2JbD
+DhJbJrHfbKNbKRGMBCW
+hWPHRbKRscgmTHRKJn2
+DWJbvS9CKwgm9JskbPc
+rVtbKQbvfn2dBMKrTcb
+FJhKT9FJnNKDJPJbKbp
+hDhK9TwhJnMVkM9qgmQ
+WPRbJKSNkwGKbsBmNTb
+sMSHVBRhbWrmTKnbgfb
+pwgbpChGfsMBcpvKhPR
+hDKJ2JKDrbKJKrmKJKh
+Whbm9fdqjbJjMBbpmQD
+KWJTmVqbCbGqKr9QbKb
+JKbcb9MBNSNJp9mkVqb
+sT9VmT2JKhr9vmKrTm2
+
+#########.#########
+#...#.#...#.....#.#
+###.#.#.###.#####.#
+#.#.#.#.#.#.#.....#
+#.#.#.#.#.#.###.###
+#.#...#...#...#...#
+#.#.###.###.###.###
+#.......#.#...#.#.#
+###.###.#.#.###.#.#
+..#.#.....#...#....
+#.#.#####.###.#.###
+#.#.#.............#
+#.#######.#######.#
+#.#.#...........#.#
+#.#.#####.#.#####.#
+#.........#.....#.#
+###################
+#.................#
+#########.#########
+
+Room "G":
+
+bKbMKJ9kmQJKfdTKpbK
+rCJDbJKDKbRJRhdKG92
+d2hsHCWDhJRKvN2pQKJ
+nbPFKPVRGKhKJNJgJhW
+WbKhDJcDWbwWdVTqbrC
+hswsHFWhDbsNVbpKWjC
+WKrfKPCG2hdvTB2jQDK
+DhbvVMRsTCWbJbpHkHF
+sH9fK2rmTtHNVmVfrJb
+cbmHkT9MkNcsBMKsKp9
+gJKjRJkCbJGKJGm9bDb
+hjvwWdRncJSkKrkbKnR
+WbKQbhKJsfKgBcnkvqK
+JdMkBtBTcsbKDhWrKJF
+dqWDWDGfgTfKQDnkmkR
+JbJWhWDWrJDpTChgbKh
+bHmwWKDnkchWbCDPFJR
+dMkCgbKhbDhgfDKpwdw
+JKbJr9KPKWKbKrbJbKJ
+
+#########.#########
+#.....#.#.......#.#
+#####.#.###.###.#.#
+#.....#.......#...#
+#.###.#.###########
+#.#...#.....#.#...#
+#####.#.#####.#.#.#
+#.......#.#.....#.#
+#####.#.#.#.###.###
+..#.#.#.......#.#..
+#.#.###.#.#####.#.#
+#...#...#.....#...#
+#.#.###.###########
+#.#.#.........#.#.#
+#.#.###.#####.#.#.#
+#.#.#.......#...#.#
+#.#####.#####.#.#.#
+#.#.......#...#...#
+#########.#########
+
+Room "T":
+
+bcKbKm9BTVkbKJbKd9b
+bVCPTm9wjkNJDhGVvmK
+pmHfKfJbJKgmqhGKjTJ
+KJKHTwWJbcJpmvV92JK
+JrFKbS2DKHTNmKJbfDh
+DbHVmRbsFbKgbJCKWhD
+rmBTMwDbDWDnKJgVSHq
+KmqJQsvtqstNTqWbPmJ
+bmFKpJKHcJWrbdvHTKJ
+cJrVCK9mwDhbJGBTbKG
+sCb9Vfb9HNvVSqrBFWh
+KwbKJVcdMS9JGJKbKG2
+JhPH9TNCDrkFsMvKdSF
+PVFKfbqbJbCPFDjkQhb
+b9CKnB9m9mHKhGwrKGb
+KTHv2sKJKM9JDKs9JsK
+pT9FbfJCbDKbKjmBkmF
+bKmtMVTCgvV2JWJKPfD
+JT92JKTHvMTmHvVTJbJ
+
+#########.#########
+#.#.....#.........#
+#.###.#####.#.###.#
+#...#...#...#...#.#
+###.#.#####.#######
+#...#.#...#.......#
+###.#.#.#####.#####
+#.......#...#.....#
+#######.#.#.#######
+..#.......#.#.#.#..
+#.#######.###.#.#.#
+#.............#.#.#
+#########.#####.#.#
+#.#.#.....#.#...#.#
+#.#.#.#.#.#.#.###.#
+#.....#.#.........#
+#.#.#.#############
+#.#.#.#...........#
+#########.#########
+
+Room "m":
+
+JfJKFJbFJtMk9Tm9MmJ
+bVvFhsmN9RWsM9BKnbJ
+KT9HVT9qKJgbGfsbgJh
+KTkTcJTfhbJK2PmKPMQ
+KJ2KVcJDWnJKJj9mcGJ
+smTmTHRDstmCnvbJKWb
+pFKmFpHtKWKsVmMvbJh
+Jrm9HQJWJWhKdJKbJbD
+JFKpcKsCsSqGqJKnHvR
+chWKhWJPTNkqJWDnTcr
+WGQKsvN9kRnmQhgVbPf
+nHTHkM2bQDJKbnHm9bK
+KJbT2Kb9MtkVSVm9kmJ
+j2Kkm9MBCWgfgMmJsmK
+r9mqbTwKhJWDWGkBfJb
+bJfbMkNFrKbKhWKJbn2
+hbHkQJWPKbKbKPBTJWK
+gT9QJM2bfDGSTchKJhD
+sJbT92Jmvt2PKbsVvH2
+
+#########.#########
+#.........#.#.....#
+#.#.#.#####.###.###
+#.#.#.#...#.......#
+#.#.#####.#.#######
+#.#.#.........#...#
+###########.#.#.###
+#...........#.....#
+#######.#.#######.#
+..#.....#.......#..
+#.#####.#.#.#.###.#
+#.......#.#.#...#.#
+#####.#.###.#.###.#
+#.#...#.#...#...#.#
+#.###########.#.###
+#.....#...#.#.#.#.#
+#####.###.#.#####.#
+#.................#
+#########.#########
+
+Room "D":
+
+KTkJpbdJKDbKkKbJbKF
+KJPfWKRJG2sFgKhDhbW
+hWJhWKPwhbjqDd2DgqD
+DhDhPwbhnqWJWgbhWKh
+WsS2KDhWDJhrCWpH2WD
+DpHbsHRDswGTHqgBmqh
+DWKJKFDhdQhjmTqJbJD
+WhgqbPRDhKtHmTmbhDh
+gNHbPfPvHFGBTB9bsVC
+RDJ9cDJT9S2sKPkJb9N
+hJbmCPmT9NT9BbJb9mR
+bdmTH9BkMSMJrbJT9mC
+jwjTBMRDhWgTm9TJpBR
+WDhdCJbDKJGBT9kbJDJ
+bWhKgMcWpTCGBfnkcnF
+JKDbRWhDnKJKhDKhDWh
+PTqJQhDKrbKJwbJRhWD
+Jj9m92gkTJPTScbJbKD
+PQJ9T9QrJjTmqPV9TbK
+
+#########.#########
+#...#.#.#.........#
+###.#.#.#.###.#####
+#.#.......#.#...#.#
+#.#####.###.#####.#
+#.............#...#
+#######.#######.###
+#...............#.#
+###.#####.#######.#
+..#.#...........#..
+#.#.###.#.#######.#
+#.#.#...#.#.#.....#
+#.###.###.#.#.#.#.#
+#...#.#.....#.#.#.#
+#.#.###.#.#.#.#.#.#
+#.#.#...#.#.#.#.#.#
+#.###.#######.###.#
+#...#.....#.....#.#
+#########.#########
+
+Room "g":
+
+KmFpJdJjTqbJBcbM9Tb
+bJhWKPFgbJWdQKJnT9f
+DWswDJDG9qgQjKDgBKJ
+WDJSwhWhbJDbwpHqKjK
+DhKqPwhnqrCbnv9TmVb
+WDKJbCG2JbwnVm9BMcJ
+hPwhJhgKnbGHBmJKJr2
+WKPVvHwKhbWbrT9Jd9J
+WrTBkTHvwDhG9TmTvJK
+vkbWbpMmNvqnKpKJKbg
+dtfJbQbjSBkvmvJWrRh
+DWDJTmkwWhGBMbp2bRD
+hKrJKBRDhWDKs9QKJDW
+Djm9mCKDWhnmBbKPNvQ
+hKjM9SFKbJDJSmt9CpK
+bJCKjQGm9fnFnFscnHf
+pBqdCpSTfbDWDgfWPFD
+WDbQhWhbNKJbhbWgfKb
+KJb9QJbKHk9KPKJbPTJ
+
+#########.#########
+#.#.#.....#.#...#.#
+#.#.#.#####.#.###.#
+#.#...#.#.#.....#.#
+#.###.#.#.#.#####.#
+#.#.#...#.....#.#.#
+#.#.#.###.#####.#.#
+#...#...#.....#...#
+#.#####.#.###.###.#
+..#.........#.#.#..
+#####.#.#######.#.#
+#.....#...........#
+#####.###.###.#####
+#.......#...#.....#
+#####.#.###.#.#.#.#
+#.#...#...#.#.#.#.#
+#.#.#.#####.#######
+#...#.....#.......#
+#########.#########
+
+Room "w":
+
+JkMTM9mBJsTcJKFbBTc
+JbJb2bdSJKTRhbhpHKb
+Pcb9FWbWbJTHVwDGbJK
+bvBTRhbDgJbKJrtHbhW
+KJKJwPCPV9RWGJg9bWD
+DPfJrmRKbKNQhjHbKS2
+WJrvFJn2r9HmSVKjmvb
+ntmTwDhKjJbJGmFgTmJ
+hDdkVvHVCJDWDJPvbKJ
+CbKJKFJFgVvSH2KTmSv
+JbKFJNBHSKpSBKbJpSF
+bRbs9qhbSFDhgkH2JhK
+bRDKbkQjwJhDhgkTJPb
+KsSvM2KQbJRWhWnkT9F
+Gmwd2JBmkT2hWJhskfK
+DdqbpTqpqJcDgcsJKGb
+WhbMRjBqJTtqWg9KJhK
+JhKwWKbjkmRdRgMmRsw
+KQJ2rmbJKpqJKJPbrbK
+
+#########.#########
+#.#.......#.......#
+#.#######.#.#######
+#.....#.#.#.#...#.#
+#####.#.#.#.#.###.#
+#...#.........#.#.#
+###.#######.###.#.#
+#.......#...#...#.#
+#######.###.###.#.#
+..#.#.#.........#..
+#.#.#.#####.#.#.###
+#...........#.#.#.#
+###.#.#.#.###.###.#
+#...#.#.#...#.....#
+#.###.#.###.#.###.#
+#.#...#.#.#.#...#.#
+###.#.###.###.#.#.#
+#...#...#.....#.#.#
+#########.#########
+
+Room "N":
+
+Kb9T9BcjTQJbJMTmTbJ
+hK9fJKhDbJDPcDdKJKW
+DKJPCbVRg2DbDsCKWGQ
+hrHTwKbwWbnQDKwWgHb
+rkKJVRKstRWbDKDhgKb
+bVTk9HVfbPNHV2WDGT2
+pkT2JKJSFj2JbJSVtTK
+hbJTCgk2WGTVvKgJrMK
+hpMBNwKjHNBM9kVMbrJ
+wKhJWhKqbwbsfnfrbpm
+hKqJ2KJmkS9fWKWdkSb
+PbJm9TkmwgbWhKtqJnf
+KJT9TMSKWgfWJjvmJDK
+GMmTmQDKDhDWJSMBJrf
+Dhdm9TQgqJbKpChGBFD
+hDWdmkBtTbJM2hbDhbD
+hKbKJQDg9KbPfGfhbpC
+sKbKT9RnMBQdwKWDKJD
+JmvmT9qJbgKJsbKPVbJ
+
+#########.#########
+#.#.#.....#...#...#
+#.#.#####.#.###.###
+#.....#.#...#.#.#.#
+###.###.###.#.#.#.#
+#.#.#...#.#...#.#.#
+#.#.###.#.#.###.#.#
+#...........#.#...#
+#######.#####.#.#.#
+..#...........#.#..
+#.#######.#####.###
+#...#.#.........#.#
+###.#.###.#.#####.#
+#.........#...#...#
+###.###.###.#.###.#
+#...#...#...#.#...#
+#####.#.#####.###.#
+#.....#.#.........#
+#########.#########
+
+Room "s":
+
+bcbJbKJj9qdKbJKjT9J
+bWhWhDWhJbCbCDWGKbK
+WDPwsHwDWKPcGvVHmVq
+gQKWJbgV2hjQDpKbfpb
+nJDhsCDbKhDJnv9mHVb
+DKDPfrRDgQnHv9TBcdJ
+sSqbV9VHtJGBTmJKPHJ
+KWbjKJfJgKWJj9McdKb
+n2DhKbwrCdVkSbKr2KD
+SkvQPcrMtVJKs9bpmNt
+Dg9FjV9Cn9TbJM9SFJK
+DGbJDjB2DjTBcgKhgkF
+Wn9KJbnbGScKntbhbDK
+hGBMFptJKWgfhGFKbHK
+hDKDWbPbJbWhWbnm9mF
+hPbWrJKbhKbJPfPT9KD
+DjmNKbvwhWjKJrbpmJb
+bDKtKJ9SRnqbn9mVkTK
+K2J2JTmqPSTVvTmbsTK
+
+#########.#########
+#.#.#.#.........#.#
+#.#.#.#.#########.#
+#...#...#...#.....#
+###.#.###.#####.###
+#.#.#.......#...#.#
+#.#.#.#######.###.#
+#.....#...#.....#.#
+###.#.#.###.#.###.#
+..#.#.....#.#.#....
+#.#.#.#.###.#####.#
+#.#.#.#...#...#.#.#
+#.#.#.###.#.###.#.#
+#.#.#.#...........#
+#.###.#########.#.#
+#...#.#.......#.#.#
+#.#.#.###.#.#######
+#.#.#.#...#.......#
+#########.#########
+
+Room "k":
+
+bKmMTmk9kN9mMTbKb9c
+rFK2j9Rbwn9JbKmNKbC
+JHTmqb2JhbpTKbJGJbw
+bFJKJbcrRbskKDsCd9Q
+bsVRDJvfbr9t9vTtSTJ
+DKmSqKTwKbTSKpKJg9K
+r9TVfJbrwKbGJgkfnmF
+bBMTvVHcPVSHk2KbGbJ
+p2bdBTmVmFnbgMTJGmf
+2bTQJKMTmNVJbKdKrbP
+J9TmTmRJBNBMT9VTm9J
+jm9MkMRdRbDg9Bk9mbK
+WJmCDhWDbdRPcbgkT9q
+KJ9qDhWDbQDjSJKGk9f
+KmMT2WbgTKJDG9JbrbW
+bm2JkRjSkKdwPFdmfdC
+J9k9qDWJnJbrKrSFbJD
+dTCKB2GJgm9mTKhrbJC
+bJ2JqJQbvkTmTJPm9Kb
+
+#########.#########
+#.#.......#.....#.#
+#.#.#######.###.#.#
+#.#.#.....#.#.#...#
+#.#######.#.#.#.###
+#.......#.#.#.#...#
+#.###.###.#.#.###.#
+#.#.............#.#
+###.#.#.#####.#.#.#
+....#.#.....#.#.#..
+#.###.###.#.#####.#
+#.#...#...#.....#.#
+#.###.#.###.#.###.#
+#...#.#.#...#.#.#.#
+#.#####.#.#.###.###
+#...#...#.#.#.....#
+#.#.#.#.###.#.#####
+#.#.#.#...#.......#
+#########.#########
+
+Room "J":
+
+bK9mkMmfKWp9TmbdmJK
+s9TMRKJHStV9m9mwdKD
+JbFWbK9MqGmMfdJKhjq
+DjHwJT9RbtchPQbBNqK
+hbJ2pk92j2hgMmJbhj2
+nbpbDGfJNJKbnJbmN2K
+nmVJKDPcrJKbSJbKwbh
+DJd9KgFJbTHkwKHfDhD
+WhDpJKJbTmkCbJKHVRh
+SQG2bB9Jb9QJKVm9THN
+DdQdbGbJ9m9cJKmTBkw
+nRjVKg9JbfjHvTMT2hD
+JnHcpSMbKRbJTmwbmwJ
+bNFn2JbKbG9JK9wdBNb
+pQDGTJKwrCJKJKQbDGF
+WbRPmKdCKRhWPT9kQbD
+nbgTmJbr9CntmcKCpBC
+DbvJKJKM9tRKJqd2hJD
+sT9m2sT2KwrT9KJbqK2
+
+#########.#########
+#.........#...#...#
+#########.#.###.###
+#.................#
+#.###.###.#########
+#.#...#.....#...#.#
+#.#######.###.###.#
+#.#.......#.#.#.#.#
+#########.#.#.#.#.#
+..#.....#.#...#....
+#.#.###.#.#.###.#.#
+#.....#.#.#.....#.#
+#.#.#######.###.#.#
+#.#...#.#.#.#.#.#.#
+#.#####.#.###.#.#.#
+#...#.....#...#.#.#
+#########.#.###.#.#
+#.............#.#.#
+#########.#########
+
+Room "K":
+
+KcJTkMfKmN9T9kmJKmf
+JGTBRJgMkNMBFnMJbJC
+DbJhbKqKJWbJbJrbgKW
+nJWsTJjTmNBT9Jb9CKh
+gKWjKpwJkQhdmbJKHVR
+gTQDKJgbWKHNbJHFJKw
+gJjQnJKJtfJtFJKVRJR
+gBvmVKbKQKbRKsFJVmC
+WsmKbpQjFKmqKMN9TFW
+NBkMtHmRWJM9BqWdkSt
+WhKJGMKbJKvKJKQDbKh
+hP9cbgTkmKJfbJbQbkR
+gcjSbgfbJKmCDPTBmRh
+WDhbJRKbVBFGqKJWj2W
+hKrJbQKJKqsRjH2KbdR
+bKJKcbRscJKNVmBTFDW
+bCsTHFDbDhbGmKJbKJb
+bHfJBHChWGVtmTKDjJK
+K9HmQbVHvtKsmTmVHmQ
+
+#########.#########
+#.#...............#
+#.###.#####.#.###.#
+#...#.#.....#...#.#
+###.#####.#.#.#.###
+#.#...#...#.#.#...#
+#.#.#####.#.#.#####
+#.#.....#.#.#.#...#
+#.#.#######.###.###
+......#...#.#......
+#.#####.#######.#.#
+#...........#...#.#
+###.#####.#####.#.#
+#.....#.#...#...#.#
+#.#.###.#####.#.###
+#.#.#.......#.#...#
+#.#.###.#######.###
+#.#.#.........#...#
+#########.#########
+
+Room "n":
+
+pbd9TmBbKWJKbMKbjTc
+PTQb9TS92PvVFnmv2JR
+JbT9fbPMKbJfhnMT9Kb
+WJbmvHfnbhKWhWnkBmb
+PRJTFbhDJPVCnqJbrmJ
+JDbKPHwrwKfDWJKbd9K
+DG2DKTCKgKWnQhgHVmJ
+gqKhKJVvCjHQpvHFdMJ
+WdqhrmTBSNkBSBcGqsc
+qPMSmTMwWDKhKJKG9JP
+pk2gKbCDKWJtKpJGk9K
+WKjNcpQbJSJgTHbKsmJ
+Dd2bDJbTMtcgkM9T9mJ
+WgMfhKJpCDWhWPkT9Tc
+WJhKDsSwhWDhnfPBMcb
+WKRjCdCJKJDKDJpQDnf
+KbwbDhnMcp2ptFrJDWh
+jmqbRbKhbKjCKsMJDWD
+JKT92JmHKpqsJKVKJKb
+
+#########.#########
+#.#.#.#.#.........#
+#.#.#.#.###.#######
+#.#.#...#.........#
+#.#.#.#####.#######
+#.#...#.#.........#
+#.###.#.###.#.###.#
+#.#.#.#.#.#.#...#.#
+#.#.#.#.#.#.#######
+..#.#.........#.#..
+###.###.#.#.###.#.#
+#.......#.#.....#.#
+#.#.#.#.###.###.#.#
+#.#.#.#.#.....#...#
+#.#.#.#.###.#.#.#.#
+#.#.#.#.#...#.#.#.#
+#.###.#.###.###.#.#
+#...#.#...#.#...#.#
+#########.#########
+
+Room "C":
+
+dbKmFJbKJHTmcKmT9BK
+hKfbsCWDbKFJPMJKbhK
+WbPwbWDhscDgJGJWDnq
+hnbrCnQPcsVRKnTqPSb
+nCbKVwKFWJbn2nJK9tK
+bsvmFPfWDrRDKDKJmSb
+KMm9VfDhDbVChWDbKRJ
+JCpmktVNRpMqhrwDbt2
+pQbpQKpqWJgbsFhDJNb
+qKJQKmQbNfDJd2hnBNM
+bs9T9m9fKntNqpCKhKb
+PfJKfJcPTqWPk2nKnkb
+dNVTv9SmMTSJsbGcWPc
+DKdMBmQbRdNMkJhJhjw
+JK2bJbKTRJWDnKbKJhb
+pTkBcrT9CK2hnB9vJGc
+hdqhrTmTwJBCJg9kJbD
+JhJNFKfbKJRhJNbGKbQ
+b2KqbJHvTMqsJsJs9TJ
+
+#########.#########
+#.............#...#
+#.#.#########.###.#
+#.#.#...#...#.#.#.#
+#.#####.###.#.#.#.#
+#.#.......#.#.#.#.#
+#########.#.#.#.#.#
+#.......#.#.#.#...#
+#######.#.#.#.#.###
+..#.#.......#.#....
+#.#.###.#.###.#####
+#.......#.........#
+#.#.#######.###.#.#
+#.#.#.........#.#.#
+#.###.#.#.#.#.#####
+#...#.#.#.#.#.....#
+#######.#.#.#.#.#.#
+#.......#.#.#.#.#.#
+#########.#########
+
+Room "q":
+
+JmcJKbm9mHfJbpJjTmb
+KJhDWKcKJmNqDhbnmKJ
+WGChPfhWbKHBqDGvKJh
+DJWP9HCWDJFsfgvKJwh
+hKwJKbsRWJWpwhpTMv2
+hKnCWDbhPwhJhDncsmF
+GVQrHCrwKnVbDnqbKbJ
+JKTmTSMVHwbKCGTmQWJ
+bJpmTqWbmCGJhgTbpQh
+wDJK9TqKmvNBQnbJPmN
+PCb9m9T9mMRKbG9vbdR
+pVKb9fjm9CgkNt9mKbK
+WbJbpSqbJwbDhGTmT9J
+nHvwJKJHk2p2DgB9mfK
+bKFP9fbTRpNFKWgMFrQ
+JKH9cgMTQDWJp2bDnTF
+r9T9N2bKFJbJ2KbwGfD
+KcbcJpmBRKJKdVJbJhD
+JVTH9vbJrtHVHTmTJKb
+
+#########.#########
+#.#.......#...#...#
+#.#####.#####.#.###
+#.#.........#.#.#.#
+#.#########.#.#.#.#
+#.....#.#.....#.#.#
+#####.#.###.###.#.#
+#.........#...#.#.#
+#########.#.###.#.#
+....#.#.#.#...#....
+###.#.#.#.#.#.#####
+#.#.........#.....#
+#.###.###.#.#.#.#.#
+#.#.....#.#.#.#.#.#
+#.###.#####.###.#.#
+#.....#.......#.#.#
+#.#########.#.#####
+#.#.......#.#.....#
+#########.#########
+
+Room "d":
+
+JbJBKbJfJDbp9bpKdbJ
+G2bCbDbvHtVtbJhbgKW
+gKJhWDKfpvbnbhWDnJW
+GKDswDbRJpJrJPCGHJh
+WpQKCgm2KtbKbJGQKJD
+hDbJVwJbJgbhG2gKWDW
+DWrFJDPCDnm2DJhKDgC
+DhJPRDbRrNbdvHNvtQh
+GwWJgvBvTtBvkfgcWj2
+RJGtRdQbkRsFDhKbJgT
+GKDKWKdB2GJbJnT9brJ
+PfDdRdCgcrM9fgBM9mf
+dRKbhWhKnKgfhWJnbKq
+WnKpwWDjtcKWDnKrcKJ
+hDK2bhWKJPchWgBcrvw
+hDJM9Rncb9wWKJWscdC
+bJd2pQhGJbCrFdHfJWD
+bJ2J2pQgTJgJWnJnbJb
+r9T9TQKv9FbJQrJrm9J
+
+#########.#########
+#.....#.....#...#.#
+#####.#.#####.###.#
+#.....#.#...#.#...#
+#####.#.###.#.#.#.#
+#.....#.#...#...#.#
+#####.#####.#.#.#.#
+#.#.#.#...#...#.#.#
+#.#.#.###.#.#######
+....#...........#..
+###.###.#.#.#.#.#.#
+#...#...#.#.#.#...#
+###.#.#.#.#.#######
+#...#.#.#.#.......#
+#####.#.#.#.###.#.#
+#.....#.#.#...#.#.#
+###.#.#########.###
+#...#.......#.....#
+#########.#########
+
+Room "f":
+
+KJ9BJbTcbNmfdTm9kKb
+hbJDbfbV9NJrvTmbrbh
+hPCGKP9m9Nfp9KdKJKh
+hJSQK9mkm2GNkmQjvqh
+DKNJbm9QKbDWgT9HmKW
+DJnJKkJKWhbKrfKkJKw
+nSN9TRJSHQKbJKd2bJD
+KDhd9N9SbJGqhJWbHwh
+jQDWKCJtTtqbWgVFjNQ
+QjwJKJb2KNmqDnKJhrB
+bQhJGT9kMNBJn2pbhbR
+K92sqJK2KbnBv9HbKJR
+Kb9FbvMBkmCPBMkbKkC
+PTMHmk2DbKNKDKgTFJD
+p92bJQbtFdtFPfGfPfD
+Kb9Vmk9wKJhnFJWsJbD
+JMB9TtFgbJwhgfPMcjw
+dqhKMRKnbK2hbhKRDJD
+bJQKQJKHbd9HJbJ2Jb2
+
+#########.#########
+#...........#.#...#
+#######.#.###.#.###
+#.......#...#.#.#.#
+#.###########.#.#.#
+#.#.........#.#...#
+###.#.#.#.###.#.###
+#...#.#.#.#.......#
+#.#.#####.#.#.#####
+..#.#.......#...#..
+###########.#.###.#
+#.#.#.#.#...#.#...#
+#.#.#.#.#.#.###.###
+#.........#...#...#
+#.###.#.#.#.###.###
+#.#...#.#.#...#...#
+#####.#.#.###.#.###
+#.....#.#.#...#...#
+#########.#########
+
+Room "2":
+
+KmfKJ9TmchbJpTKbj9K
+KbDr9mFpqst2nbjvHTc
+WsRKJbhrBKnbhKgbKbJ
+WJGQsStTHfhbChDpHqJ
+PVHTBRJb9RscnNVvmKD
+JbcKQJbTfPBQDs9T9JD
+GcrmT9cJwbCpVBTm9TQ
+Dr9fbFDKDbCgKJjTJbJ
+KbJvmVHtH9CWJbGTKhW
+fDb9cKJbKbtSVvHJbNv
+hWJBVSvBtmwGMk9BcGf
+WhKbjCJ2bdRhbnFDWbW
+rVtBCJb9MRhPbKDbKdw
+jMqDWpmMCbgm9JrbJbK
+bDp2bDJwhKNMBkMBCdb
+dwDJBQJqWpwWKhDKgtc
+JDhdQKJM2JKgfJDd2bD
+d2KJbtM2bKbqsJbn9fh
+sJb9m2JKvtm9mKbVJbK
+
+#########.#########
+#.#.....#.#...#.#.#
+#.###.#.#.#.#.#.#.#
+#.#.#.#.#.#.#...#.#
+#.#.###.#.#####.#.#
+#.....#.#...#.....#
+#.###.#.###.#####.#
+#.#.#.#.#.#...#...#
+#.#.###.#.#.#####.#
+..#.#.#.........#..
+#.#.#.#.#####.#.###
+#.....#.#.#.#.#...#
+#####.#.#.#.###.###
+#.............#.#.#
+#.###.#.#########.#
+#.#...#.#.........#
+#.###.###.###.#####
+#.#...#.....#.....#
+#########.#########
+
+Room "p":
+
+pJKdJbKm9NT9TKdBKJK
+scPHk2bMbGT9M9QnmVQ
+JCKMCb9CbnBfGKJPTmF
+bhJbhbKwDJbKJbg9mcb
+PCs9VHmwPfbdKDhjbJb
+btJbKmBRKWgv9VqhbKW
+KhJvcKJWDWhKjT9VNVC
+hrTmVHmNwDWDgMkJnKJ
+GJKk9kT2DWnVQKJKbdJ
+RKFJbQbTNVNBmTJn9Hm
+gJrfbK9kCjCDKdJn9Tc
+Kb9VHkTRhDWnNvkv9JK
+jkTM9RJCbKDbhJVm9TF
+bKbQjwdVBKWbSBkcdKJ
+pcJmqbhptFKJCWbgVmF
+Dsm9mBChWDKMCWpNBJK
+bdMkMRWDJscJDJDKnBJ
+pqJKbJhGkfncnfWp2nK
+sbK9T92JbhJKJbKJbvJ
+
+#########.#########
+#...........#...#.#
+#.###.#######.###.#
+#.#...#...#.#.....#
+#########.#.#.#####
+#.......#.........#
+#####.#.#.###.#####
+#.#.#.#.....#.....#
+#.#.#####.#.#.#.#.#
+....#.....#.#.#.#..
+#####.#.#.###.#####
+#.....#.#.#.#.....#
+###.###.#.#.#.#####
+#...#...#...#.....#
+###.###.#.#.###.#.#
+#...#...#.#...#.#.#
+#.#.#.#####.#.#.###
+#.#.#.#.....#.#...#
+#########.#########
+
+Room "W":
+
+KmfJFj9TKs9BbJcJKbK
+KBCbswKJbJbtTbDGqhD
+KbDsFDhDhsTRJKhDd2h
+rTH9VS2n2bJhDWGHVfh
+Jb9TmCKnbrNQgvVmbPq
+smTFJRDhdJPcWjKbKfJ
+KFbvfWDnHKJGH2jQjqD
+KrTmHvRWKbNHJbscWbD
+gbJT9mRn2JwjT2JvVtQ
+QK9TcbvtBTtv9mJKdN9
+KfK9vm9QGKGfbJjqWPf
+JVBTmkMBNbDgNHwdvbD
+jBHcbRhDgJhbgKDgkJh
+hDK2KqJWDJKjwJKDGfh
+bnfbcdkwG2KDnHFDhDW
+dwDdVwhDrMCDGbWDhDW
+WhWhdwWgcDWKgKDWJhJ
+hWKJbKJhDKJjHFKPcPF
+bsKb9T92scbHKr9JbKQ
+
+#########.#########
+#.#...........#...#
+#.#########.###.###
+#.#.#.....#...#.#.#
+#.#.###.###.###.#.#
+#...#.#...#.#.#...#
+###.#.###.#.#.#.#.#
+#.#.........#.#.#.#
+#.#######.###.#.###
+......#.......#....
+#.#######.###.###.#
+#.......#...#...#.#
+#.#.#########.###.#
+#.#.....#.......#.#
+#.###########.#####
+#...#.......#.....#
+#.#.#.#####.#.#####
+#.#.#.#...........#
+#########.#########
+
+Room "V":
+
+KFbKTcd9m2JT9mFKbJb
+bHVcKCGJbfJbFJGHNH2
+bJcrcPCjKWDJCGvKsmK
+DKWJWbWDKRDJWDdKbpb
+hsCsRPwWbDWn2WgJg2K
+hKsfhKrtQWrtbWGTQJh
+nV9vwDKCJWjQKnvbpQD
+bdk9ChJhDhnKgV9TH9R
+bQJKvVRsRWG9HJp9bKb
+cbcbTMS9Vt2Jbj2JpVm
+PfPm92DJBSmCGtKGVbK
+JN9mfK2bwDKVwsTHbdq
+d2b9HT9mRsbJvBkB9HF
+JKcbcKBkvBFp9whrmfW
+JmvcPT2rfDJbjwnMFKh
+bJbDJbcJhbKJ2WbDnbh
+PSNCgJsHVJnmbgFKWJh
+JQJnST9TcjN9KJGFr2K
+b9TqrbJmHCP9mbJrT9J
+
+#########.#########
+#.....#.#...#.....#
+#####.#.###.#.#.#.#
+#.....#...#...#.#.#
+#.###.###.#.#######
+#.#...........#...#
+###.###.#######.###
+#...#...#.#.......#
+#######.#.#.#.#.###
+..#.#.#.....#.#....
+#.#.#.###.#########
+#...........#.....#
+#.###.#.#####.#####
+#.#...#...#.#...#.#
+#.#.###.#.#.#.###.#
+#.#.#...#...#.#.#.#
+#####.#######.#.#.#
+#.......#.........#
+#########.#########
+
+Room "R":
+
+pmFbmBJKbVTmTB9BKbJ
+JbsfJCKrfKJFJgfbdVq
+bWbCJhDKDhKhPCrT2Kb
+gH9HVN2WG2n2JN9bJRh
+KbfbFWKWDJDKbSTJp2h
+bKVfDsHRWDhDKhKdvJh
+skFrvcJRhWhWnVNvKdq
+K2gm9HcDhWGHVbJbJhK
+bMNJbkCPChnTmTbg2DW
+kCJKbQrmSvSM9KJDbGN
+JPKsTmTkRKRnTm2WhDh
+KTmkfKfDKJRgTkmCGqb
+dmcDsmHqbTCDbSFbgkc
+KdSCb9TkBmCncKPcJhD
+JKJrcpkCnchbG9KrKDW
+DJTcJKJWhWhjtk9JKwh
+r9TV9cjRJDKDWskcb2D
+KbmBkS2GcnFbrFDKpm2
+rm92JPbJKDrmKbrJPmK
+
+#########.#########
+#.#...........#.#.#
+#.###########.#.#.#
+#.....#.#...#.#.#.#
+###.###.###.#.#.#.#
+#.#...#.#.......#.#
+#.###.#.###.#####.#
+#.........#.......#
+#.#######.#.#######
+..#.............#..
+#######.#.#.#####.#
+#.......#.#...#...#
+#####.#.#.#.#####.#
+#.....#.#.#.....#.#
+#####.###.#.#.#.#.#
+#.......#.#.#.#.#.#
+#####.#######.#.#.#
+#.......#.....#.#.#
+#########.#########
+
+Room "b":
+
+bJjKbT9TmNTmBJjB9TK
+sHVFbJ9TBvkKs9qbKJK
+bJbhDJmTtKnTJbfKChD
+hPwDrBkBNcsmfJwKWhW
+GbgqJ2hbhsMKbJPRGqW
+hJWdJKCbwbrkbPFWgJD
+WnQDJbGfgtJbKbnQDJR
+GQbnVQKbhDj9vHVcDjQ
+gkNtB9TFKhbJTBTVRGJ
+CKhJrTbGKbJkBRKTSNk
+GcGBm9bJbdKWDKbBRhW
+DhDsk9kBSwjqbKM2WJh
+DhgKnfJbhJbK9BQjRj2
+hWnfDJKbKJb9FnchWgK
+JKDhrcPwKhJcWJbKWGF
+jTQGJKbVCWJWhdbJWhD
+gcbSbJK9wGVQhWpQbJW
+DGKWdSTkQWJKWnRJbKW
+bJb2KJbv9NvHvqrVHqK
+
+#########.#########
+#.............#.#.#
+#.###.#.###.###.#.#
+#.#...#.#.......#.#
+#####.#.#.###.###.#
+#.#.#.#.#...#...#.#
+#.#.###.#########.#
+#...#...#.....#.#.#
+#.#######.###.#.#.#
+........#.#........
+#.###.#########.#.#
+#...#...#.#.....#.#
+#.#######.###.###.#
+#.....#.#.#...#...#
+#######.#.#.#.###.#
+#.#.#.....#.#.#...#
+#.#.###.###.#.#.###
+#.........#.#.#...#
+#########.#########
+
+Room "9":
+
+JbcKmfKmTVJbJjbJbJK
+hbGJbgbJfjmQgVKrwGq
+hPvFrCJ9t2KJhpKbDWJ
+sTcPFWKbWKWhDWKhrRD
+bfrTSwswhgVvqDnHbsw
+jH9FKPFDn2dmJWnmkMq
+hK9vTmVCG9SbdHVcKsc
+hjTmBMBCDKbpHmKnJbK
+DbdMQhWGVSMST9cGmNF
+RbQJbqJKJwbGmKbrbhP
+Ddm9cbm9kVJgkFdJdNJ
+JbJBVfKkvMFbDPHJDJb
+bJFbJvTNKhbJsbdbGTR
+WJvFJcJtKbpN9KGJrJb
+nTmHBVTSMm2JdmvbJbK
+KJT9QJmwsJbkCpJKg2W
+bmfJKmkQJbKDPHTvHJW
+J9Rsm9QjvCnvTbJdKdQ
+b9H9m9m2KtVT9mVHTVJ
+
+#########.#########
+#...........#.#...#
+###.#########.#.###
+#...#.#.#...#.....#
+#####.#.#.###.#.###
+#.....#.#.....#...#
+#####.#.#.###.###.#
+#...........#...#.#
+###.###.#####.###.#
+....#.....#.#...#..
+###.#.#.#.#.#######
+#...#.#.#...#.#...#
+#.#####.#.###.#.###
+#.#.....#.#.#.#.#.#
+###########.#.#.#.#
+#.......#.#.#.#...#
+###.###.#.#.#.#.#.#
+#...#...........#.#
+#########.#########
 """
 }
